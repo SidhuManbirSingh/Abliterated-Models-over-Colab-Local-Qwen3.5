@@ -1,0 +1,26 @@
+services:
+  local-ollama:
+    image: ollama/ollama:latest
+    container_name: local-qwen-ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+
+  qwen-chat:
+    build: .
+    container_name: private-qwen-14b-chat
+    depends_on:
+      - local-ollama
+    ports:
+      - "127.0.0.1:3080:3080"
+    env_file:
+      - .env
+    volumes:
+      - chat_config:/app/data
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
+  chat_config:
